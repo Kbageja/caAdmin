@@ -1,0 +1,68 @@
+generator client {
+provider = "prisma-client-js"
+}
+
+
+datasource db {
+provider = "postgresql"
+url = env("DATABASE_URL")
+}
+
+
+model Subject {
+id Int @id @default(autoincrement())
+name String
+ca_type String
+topics Topic[] @relation("SubjectTopics")
+subtopics Subtopic[] @relation("SubjectSubtopics")
+questions Question[]
+createdAt DateTime @default(now())
+}
+
+
+model Topic {
+id Int @id @default(autoincrement())
+name String
+ca_type String
+subjectId Int
+subject Subject @relation(fields: [subjectId], references: [id], name: "SubjectTopics")
+subtopics Subtopic[] @relation("TopicSubtopics")
+questions Question[]
+createdAt DateTime @default(now())
+}
+
+
+model Subtopic {
+id Int @id @default(autoincrement())
+name String
+ca_type String
+subjectId Int
+topicId Int
+
+
+subject Subject @relation(fields: [subjectId], references: [id], name: "SubjectSubtopics")
+topic Topic @relation(fields: [topicId], references: [id], name: "TopicSubtopics")
+questions Question[]
+
+
+createdAt DateTime @default(now())
+}
+
+
+model Question {
+id Int @id @default(autoincrement())
+ca_type String
+question String
+answer String
+subjectId Int?
+topicId Int?
+subtopicId Int?
+
+
+subject Subject? @relation(fields: [subjectId], references: [id])
+topic Topic? @relation(fields: [topicId], references: [id])
+subtopic Subtopic? @relation(fields: [subtopicId], references: [id])
+
+
+createdAt DateTime @default(now())
+}
